@@ -2262,3 +2262,93 @@ body.dark-theme .message.bot-message {
     color: #f1f3f5 !important;
     border-color: #343a46 !important;
 }
+/* =========================================================================
+   NEXAMIND EDITORIAL UI POLISH (NON-AI CLICHE)
+   ========================================================================= */
+:root {
+  --nm-bg: #111317;
+  --nm-surface: #171a20;
+  --nm-surface-elevated: #1d2129;
+  --nm-border: rgba(255, 255, 255, 0.08);
+  --nm-border-strong: rgba(255, 255, 255, 0.14);
+  --nm-text: #eef1f6;
+  --nm-muted: #9aa3b2;
+  --nm-accent: #d97742; /* Warm terracotta/copper accent instead of generic neon */
+}
+
+body {
+  background-color: var(--nm-bg) !important;
+  color: var(--nm-text) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Sidebar refinement */
+aside,
+.sidebar,
+[class*="sidebar"] {
+  background-color: #0d0f13 !important;
+  border-right: 1px solid var(--nm-border) !important;
+}
+
+/* Cleaner prompt / capability cards */
+[class*="card"],
+[class*="prompt"],
+[class*="suggestion"] {
+  background-color: var(--nm-surface) !important;
+  border: 1px solid var(--nm-border) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+[class*="card"]:hover,
+[class*="prompt"]:hover,
+[class*="suggestion"]:hover {
+  background-color: var(--nm-surface-elevated) !important;
+  border-color: var(--nm-border-strong) !important;
+  transform: translateY(-1px);
+}
+
+/* Composer / input box polish */
+[class*="input-box"],
+[class*="composer"],
+.chat-input-wrapper,
+form:has(textarea) {
+  background-color: var(--nm-surface) !important;
+  border: 1px solid var(--nm-border-strong) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+}
+
+textarea {
+  color: var(--nm-text) !important;
+}
+
+textarea::placeholder {
+  color: var(--nm-muted) !important;
+}
+
+/* Subtle pill badges */
+[class*="pill"],
+[class*="chip"],
+[class*="badge"],
+[class*="mode"] {
+  border-color: var(--nm-border) !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  letter-spacing: 0.01em;
+}
+
+/* Avatar badge styling when showing "AI" */
+.nm-ai-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: linear-gradient(135deg, #242933, #171a20) !important;
+  border: 1px solid var(--nm-border-strong) !important;
+  color: #f3f4f6 !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  letter-spacing: 0.06em !important;
+}
