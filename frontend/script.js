@@ -2354,8 +2354,7 @@ if (
         ) {
 
             errorMessage =
-                "🔌 I couldn't connect to NexaMind's backend. Please make sure the backend is running on http://127.0.0.1:8000."; 
- 
+                "Sorry we can't respond right now. Please check your internet connection and try again.";
         } else if ( 
             error.message 
         ) { 
