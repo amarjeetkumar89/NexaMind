@@ -3238,3 +3238,140 @@ window.addEventListener("DOMContentLoaded", () => {
     nmUiCleanerObserver.observe(document.body, { childList: true, subtree: true });
   }
 });
+// =========================================================================
+// DIRECT FIX: CHATGPT HISTORY ORDER + VOICE BUTTON IN COMPOSER
+// =========================================================================
+(function () {
+  function sortSidebarChatsNewestFirst() {
+    const possibleKeys = Object.keys(localStorage).filter((k) =>
+      /chat|history|session|thread/i.test(k)
+    );
+
+    possibleKeys.forEach((key) => {
+      try {
+        const data = JSON.parse(localStorage.getItem(key));
+        if (!Array.isArray(data)) return;
+
+        // Khali "New Chat" entries hatayein (jisme koi message nahi hai)
+        const nonEmpty = data.filter((item) => {
+          if (!item || typeof item !== "object") return false;
+          const msgs = item.messages || item.history || [];
+          const hasMessages = Array.isArray(msgs) && msgs.length > 0;
+          const title = String(item.title || item.name || "").trim().toLowerCase();
+          return hasMessages || (title && title !== "new chat");
+        });
+
+        // Sabse naya chat upar
+        nonEmpty.sort((a, b) => {
+          const tA = new Date(a.updatedAt || a.createdAt || a.timestamp || 0).getTime() || 0;
+          const tB = new Date(b.updatedAt || b.createdAt || b.timestamp || 0).getTime() || 0;
+          return tB - tA;
+        });
+
+        localStorage.setItem(key, JSON.stringify(nonEmpty));
+      } catch (_) {}
+    });
+
+    if (typeof renderChatHistory === "function") {
+      try { renderChatHistory(); } catch (_) {}
+    }
+    if (typeof renderChats === "function") {
+      try { renderChats(); } catch (_) {}
+    }
+  }
+
+  function setupVoiceButton() {
+    if (document.getElementById("chatgptStyleVoiceBtn")) return;
+
+    const textarea =
+      document.getElementById("messageInput") ||
+      document.querySelector("textarea");
+    if (!textarea) return;
+
+    // "+" button dhoondein taaki uske bilkul saath Voice button rakha ja sake
+    const allButtons = Array.from(document.querySelectorAll("button"));
+    const plusBtn = allButtons.find((b) => (b.textContent || "").trim() === "+");
+
+    const voiceBtn = document.createElement("button");
+    voiceBtn.type = "button";
+    voiceBtn.id = "chatgptStyleVoiceBtn";
+    voiceBtn.textContent = "Voice";
+    voiceBtn.style.cssText = [
+      "margin: 0 6px",
+      "padding: 6px 12px",
+      "border-radius: 999px",
+      "border: 1px solid rgba(255,255,255,0.2)",
+      "background: #232730",
+      "color: #ffffff",
+      "font-size: 12px",
+      "font-weight: 600",
+      "cursor: pointer",
+      "flex-shrink: 0"
+    ].join(";");
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null;
+    let listening = false;
+
+    if (SpeechRec) {
+      rec = new SpeechRec();
+      rec.lang = "en-IN";
+      rec.interimResults = true;
+      rec.onstart = () => {
+        listening = true;
+        voiceBtn.textContent = "Listening...";
+        voiceBtn.style.borderColor = "#f87171";
+      };
+      rec.onresult = (e) => {
+        let txt = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          txt += e.results[i][0].transcript;
+        }
+        textarea.value = txt;
+        textarea.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+      rec.onend = rec.onerror = () => {
+        listening = false;
+        voiceBtn.textContent = "Voice";
+        voiceBtn.style.borderColor = "rgba(255,255,255,0.2)";
+      };
+    }
+
+    voiceBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!rec) {
+        textarea.focus();
+        return;
+      }
+      if (listening) rec.stop();
+      else {
+        try { rec.start(); } catch (_) {}
+      }
+    });
+
+    if (plusBtn && plusBtn.parentElement) {
+      plusBtn.insertAdjacentElement("afterend", voiceBtn);
+    } else if (textarea.parentElement) {
+      textarea.parentElement.insertBefore(voiceBtn, textarea);
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    sortSidebarChatsNewestFirst();
+    setupVoiceButton();
+    setTimeout(() => {
+      sortSidebarChatsNewestFirst();
+      setupVoiceButton();
+    }, 300);
+  });
+
+  const obs = new MutationObserver(() => {
+    setupVoiceButton();
+  });
+  window.addEventListener("DOMContentLoaded", () => {
+    if (document.body) {
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  });
+})();
