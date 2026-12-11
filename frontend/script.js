@@ -3375,3 +3375,258 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
 })();
+// =========================================================================
+// VOICE ICON + INSTANT 3-ACTION BAR (RENAME, COPY, DELETE) ON 3-DOT CLICK
+// =========================================================================
+(function () {
+  function findChatStorageEntries() {
+    const results = [];
+    Object.keys(localStorage).forEach((key) => {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          results.push({ key, list: parsed });
+        }
+      } catch (_) {}
+    });
+    return results;
+  }
+
+  function renameChatById(chatId, newTitle, rowEl) {
+    if (!newTitle || !newTitle.trim()) return;
+    const cleanTitle = newTitle.trim();
+
+    findChatStorageEntries().forEach(({ key, list }) => {
+      let changed = false;
+      list.forEach((item) => {
+        if (item && String(item.id || item.chatId) === String(chatId)) {
+          item.title = cleanTitle;
+          item.name = cleanTitle;
+          changed = true;
+        }
+      });
+      if (changed) {
+        localStorage.setItem(key, JSON.stringify(list));
+      }
+    });
+
+    if (rowEl) {
+      const titleSpan = rowEl.querySelector("span:not(.nm-act-btn)");
+      if (titleSpan) titleSpan.textContent = cleanTitle;
+    }
+
+    if (typeof window.renderChatHistory === "function") {
+      try { window.renderChatHistory(); } catch (_) {}
+    }
+  }
+
+  function deleteChatById(chatId, rowEl) {
+    if (typeof window.deleteChat === "function") {
+      try { window.deleteChat(chatId); } catch (_) {}
+    }
+
+    findChatStorageEntries().forEach(({ key, list }) => {
+      const filtered = list.filter(
+        (item) => item && String(item.id || item.chatId) !== String(chatId)
+      );
+      if (filtered.length !== list.length) {
+        localStorage.setItem(key, JSON.stringify(filtered));
+      }
+    });
+
+    if (rowEl && rowEl.parentElement) {
+      rowEl.remove();
+    }
+
+    if (typeof window.renderChatHistory === "function") {
+      try { window.renderChatHistory(); } catch (_) {}
+    }
+  }
+
+  function setupCleanVoiceIcon() {
+    document.querySelectorAll("#nmVoiceBtn, #chatgptStyleVoiceBtn, .nm-voice-btn").forEach((el) => {
+      el.remove();
+    });
+
+    if (document.getElementById("nmVoiceIconBtn")) return;
+
+    const textarea =
+      document.getElementById("messageInput") ||
+      document.querySelector("textarea");
+    if (!textarea) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "nmVoiceIconBtn";
+    btn.className = "nm-voice-icon-btn";
+    btn.title = "Voice";
+    btn.setAttribute("aria-label", "Voice");
+    btn.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+        <line x1="12" x2="12" y1="19" y2="22"></line>
+      </svg>
+    `;
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null;
+    let listening = false;
+
+    if (SpeechRec) {
+      rec = new SpeechRec();
+      rec.lang = "en-IN";
+      rec.interimResults = true;
+      rec.onstart = () => {
+        listening = true;
+        btn.classList.add("is-listening");
+      };
+      rec.onresult = (e) => {
+        let transcript = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          transcript += e.results[i][0].transcript;
+        }
+        textarea.value = transcript;
+        textarea.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+      rec.onend = rec.onerror = () => {
+        listening = false;
+        btn.classList.remove("is-listening");
+      };
+    }
+
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!rec) {
+        textarea.focus();
+        return;
+      }
+      if (listening) rec.stop();
+      else {
+        try { rec.start(); } catch (_) {}
+      }
+    });
+
+    const composer = textarea.closest("form, [class*='input'], [class*='composer']") || textarea.parentElement;
+    const sendBtn = composer?.querySelector("button[type='submit'], [class*='send']");
+    if (sendBtn && sendBtn.parentElement) {
+      sendBtn.insertAdjacentElement("beforebegin", btn);
+    } else if (textarea.parentElement) {
+      textarea.parentElement.insertAdjacentElement("afterend", btn);
+    }
+  }
+
+  function enhanceHistoryRowsWithThreeActions() {
+    const rows = document.querySelectorAll(
+      "[data-chat-id], .chat-item, .history-item, [class*='chat-item'], [class*='history-item']"
+    );
+
+    rows.forEach((row) => {
+      if (row.dataset.nmThreeActionsReady === "1") return;
+      row.dataset.nmThreeActionsReady = "1";
+
+      const chatId =
+        row.getAttribute("data-chat-id") ||
+        row.dataset.chatId ||
+        row.dataset.id ||
+        "";
+
+      const dotBtn = document.createElement("button");
+      dotBtn.type = "button";
+      dotBtn.className = "nm-dot-trigger";
+      dotBtn.title = "Chat options";
+      dotBtn.textContent = "⋮";
+
+      const actionsBox = document.createElement("div");
+      actionsBox.className = "nm-inline-actions";
+
+      const renameBtn = document.createElement("button");
+      renameBtn.type = "button";
+      renameBtn.className = "nm-act-btn";
+      renameBtn.textContent = "Rename";
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "nm-act-btn";
+      copyBtn.textContent = "Copy";
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "nm-act-btn delete-btn";
+      deleteBtn.textContent = "Delete";
+
+      dotBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const willOpen = !actionsBox.classList.contains("is-visible");
+        document.querySelectorAll(".nm-inline-actions.is-visible").forEach((box) => {
+          box.classList.remove("is-visible");
+        });
+        if (willOpen) {
+          actionsBox.classList.add("is-visible");
+        }
+      });
+
+      renameBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const currentText = (row.querySelector("span")?.textContent || "").trim();
+        const updated = window.prompt("New chat title:", currentText);
+        if (updated !== null) {
+          renameChatById(chatId, updated, row);
+        }
+        actionsBox.classList.remove("is-visible");
+      });
+
+      copyBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const titleText = (row.querySelector("span")?.textContent || "").trim();
+        if (titleText && navigator.clipboard) {
+          navigator.clipboard.writeText(titleText).catch(() => {});
+        }
+        copyBtn.textContent = "Copied";
+        setTimeout(() => {
+          copyBtn.textContent = "Copy";
+          actionsBox.classList.remove("is-visible");
+        }, 700);
+      });
+
+      deleteBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        deleteChatById(chatId, row);
+      });
+
+      actionsBox.appendChild(renameBtn);
+      actionsBox.appendChild(copyBtn);
+      actionsBox.appendChild(deleteBtn);
+
+      row.appendChild(dotBtn);
+      row.appendChild(actionsBox);
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setupCleanVoiceIcon();
+    enhanceHistoryRowsWithThreeActions();
+    setTimeout(() => {
+      setupCleanVoiceIcon();
+      enhanceHistoryRowsWithThreeActions();
+    }, 250);
+  });
+
+  const nmObserver = new MutationObserver(() => {
+    setupCleanVoiceIcon();
+    enhanceHistoryRowsWithThreeActions();
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    if (document.body) {
+      nmObserver.observe(document.body, { childList: true, subtree: true });
+    }
+  });
+})();

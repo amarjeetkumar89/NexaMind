@@ -2436,3 +2436,149 @@ button[title*="mic" i],
   background: rgba(239, 68, 68, 0.16);
   color: #fca5a5;
 }
+/* =========================================================================
+   PROFESSIONAL CHAT SECTION, VOICE ICON & DIRECT 3-DOT ACTIONS
+   ========================================================================= */
+
+/* Purana "Voice" text badge hata kar sirf icon button dikhana */
+#nmVoiceBtn,
+#chatgptStyleVoiceBtn,
+.nm-voice-btn {
+  display: none !important;
+}
+
+.nm-voice-icon-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #1b1f27;
+  color: #e5e7eb;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.nm-voice-icon-btn:hover {
+  background: #252b36;
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.nm-voice-icon-btn.is-listening {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
+/* History item ko compact aur clean banana (bohot bada/tall na ho) */
+.chat-item,
+.history-item,
+[data-chat-id],
+[class*="chat-item"],
+[class*="history-item"] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  min-height: 36px !important;
+  max-height: 44px !important;
+  padding: 6px 10px !important;
+  margin-bottom: 2px !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+.chat-item:hover,
+.history-item:hover,
+[data-chat-id]:hover,
+[class*="chat-item"]:hover,
+[class*="history-item"]:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+
+.chat-item span,
+.history-item span,
+[data-chat-id] span {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13.5px !important;
+  line-height: 1.35 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Three-dot button */
+.nm-dot-trigger {
+  flex: 0 0 auto;
+  background: transparent !important;
+  border: none !important;
+  color: #9ca3af !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  padding: 4px 6px !important;
+  border-radius: 6px !important;
+  cursor: pointer;
+}
+
+.nm-dot-trigger:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+/* Three-dot click karne par seedha dikhne wale teeno actions (hide nahi honge) */
+.nm-inline-actions {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.nm-inline-actions.is-visible {
+  display: inline-flex !important;
+}
+
+.nm-act-btn {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #202530;
+  color: #e5e7eb;
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.nm-act-btn:hover {
+  background: #2c3342;
+  color: #ffffff;
+}
+
+.nm-act-btn.delete-btn {
+  background: rgba(220, 38, 38, 0.2);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+}
+
+.nm-act-btn.delete-btn:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* Chat message section ko overly tall hone se rokna aur readable banana */
+[class*="message"],
+[class*="msg-bubble"],
+.chat-message {
+  max-width: min(820px, 92%);
+  line-height: 1.55 !important;
+  word-break: break-word;
+}
