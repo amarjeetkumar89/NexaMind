@@ -3191,3 +3191,50 @@ document.addEventListener("click", (e) => {
     loadChat(chatId);
   }
 });
+// =========================================================================
+// CLEAN LANGUAGE BUTTON & STANDALONE TIME TEXT IN UI
+// =========================================================================
+function cleanComposerAndTimes() {
+  // Composer / input bar ke andar "English" / language button hatana
+  const composer =
+    document.querySelector('[class*="input"]') ||
+    document.querySelector('[class*="composer"]') ||
+    document.body;
+
+  if (composer) {
+    composer.querySelectorAll("button, span, div, select").forEach((el) => {
+      if (el.children.length > 0) return;
+      const t = (el.textContent || "").trim();
+      if (t === "English" || t === "Hindi" || /^language$/i.test(t)) {
+        const parent = el.closest("button, [class*='lang'], [class*='dropdown']") || el;
+        parent.style.display = "none";
+      }
+    });
+  }
+
+  // Standalone time (jaise "8:58 PM" ya "9:01 PM") hatana
+  const timeRegex = /^\s*\d{1,2}:\d{2}\s*(AM|PM|am|pm)\s*$/;
+  document.querySelectorAll("span, div, small, p").forEach((el) => {
+    if (el.children.length > 0) return;
+    const text = (el.textContent || "").trim();
+    if (timeRegex.test(text)) {
+      el.textContent = "";
+      el.style.display = "none";
+    }
+  });
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  cleanComposerAndTimes();
+  setTimeout(cleanComposerAndTimes, 200);
+});
+
+const nmUiCleanerObserver = new MutationObserver(() => {
+  cleanComposerAndTimes();
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+  if (document.body) {
+    nmUiCleanerObserver.observe(document.body, { childList: true, subtree: true });
+  }
+});

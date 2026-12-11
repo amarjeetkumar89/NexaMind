@@ -2352,3 +2352,35 @@ textarea::placeholder {
   font-size: 12px !important;
   letter-spacing: 0.06em !important;
 }
+/* =========================================================================
+   REMOVE LANGUAGE SELECTOR, HIDE TIMESTAMPS & ORDER HISTORY TOP-TO-BOTTOM
+   ========================================================================= */
+
+/* 1. Input bar / composer mein language selection hatana */
+select,
+[class*="language"],
+[class*="lang-select"],
+[class*="lang-dropdown"],
+[aria-label*="language" i],
+[title*="language" i] {
+  display: none !important;
+}
+
+/* 2. Har chat / message se time hatana */
+[class*="time"],
+[class*="timestamp"],
+.message-time,
+.msg-time,
+time {
+  display: none !important;
+}
+
+/* 3. Sidebar list ko ulta karke naya chat sabse upar aur purani history neeche dikhana */
+.chat-list,
+.chats-list,
+.history-list,
+[class*="chat-list"],
+[class*="history"] {
+  display: flex !important;
+  flex-direction: column-reverse !important;
+}
