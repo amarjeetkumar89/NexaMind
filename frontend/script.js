@@ -3168,3 +3168,26 @@ function stopNexaMindSpeech() {
     activeSpeakerButton = null;
     voiceCallMic.classList.remove("speaking");
 }
+// =========================================================================
+// CHATGPT-LIKE STARTUP & HISTORY CLICK BEHAVIOR
+// =========================================================================
+window.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => {
+    if (typeof createNewChat === "function") {
+      createNewChat();
+    }
+    if (typeof renderChatHistory === "function") {
+      renderChatHistory();
+    }
+  }, 100);
+});
+
+document.addEventListener("click", (e) => {
+  const chatItem = e.target.closest("[data-chat-id], .chat-item, .history-item");
+  if (!chatItem) return;
+
+  const chatId = chatItem.dataset.chatId;
+  if (chatId && typeof loadChat === "function") {
+    loadChat(chatId);
+  }
+});
