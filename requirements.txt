@@ -1,0 +1,11 @@
+openai
+python-dotenv
+fastapi
+uvicorn
+requests
+google-genai
+groq
+beautifulsoup4
+pymupdf
+scikit-learn
+python-multipart

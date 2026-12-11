@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>NexaMind</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- ==============================
+             SIDEBAR
+        =============================== -->
+
+        <aside class="sidebar">
+
+            <div class="sidebar-top">
+
+                <div class="brand">
+
+                    <div class="brand-mark">
+                        A
+                    </div>
+
+                    <div class="brand-name">
+                        NexaMind
+                    </div>
+
+                </div>
+
+                <!-- New Chat - TOP -->
+                <button
+                    id="newChatButton"
+                    class="new-chat-button"
+                >
+                    <span>＋</span>
+                    <span>New chat</span>
+                </button>
+
+            </div>
+
+
+            <!-- CHAT HISTORY -->
+
+            <div class="history-section">
+
+                <div class="history-heading">
+                    Chats
+                </div>
+
+                <div
+                    id="chatHistory"
+                    class="chat-history"
+                >
+                </div>
+
+            </div>
+
+
+            <!-- SIDEBAR BOTTOM -->
+
+            <div class="sidebar-bottom">
+                <!-- THEME -->
+                <button
+                    id="themeButton"
+                    class="sidebar-action"
+                    title="Change theme"
+                >
+                    <span id="themeIcon">☀️</span>
+                    <span id="themeText">Light mode</span>
+                </button>
+
+            </div>
+
+        </aside>
+
+
+        <!-- ==============================
+             MAIN CHAT
+        =============================== -->
+
+        <section class="chat-container">
+
+
+            <!-- HEADER -->
+
+            <header class="chat-header">
+
+                <div class="header-left">
+
+                    <button
+                        id="mobileMenuButton"
+                        class="mobile-menu-button"
+                        type="button"
+                        title="Open menu"
+                    >
+                        ☰
+                    </button>
+
+                    <div class="mobile-brand-mark">
+                        A
+                    </div>
+
+                    <div>
+
+                        <h1>
+                            NexaMind
+                        </h1>
+
+                        <p>
+                            AI assistant
+                        
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    id="mobileThemeButton"
+                    class="mobile-theme-button"
+                    title="Change theme"
+                >
+                    ☀️
+                </button>
+
+            </header>
+
+
+            <!-- ==============================
+                 CHAT AREA
+            =============================== -->
+
+            <main
+                id="chatBox"
+                class="chat-box"
+            >
+
+                <!-- ==============================
+                     WELCOME SCREEN
+                =============================== -->
+
+                <div
+                    id="welcomeScreen"
+                    class="welcome-screen"
+                >
+
+                    <div class="welcome-icon">
+                        A
+                    </div>
+
+                    <div class="welcome-eyebrow">
+                        ✦  AI ASSISTANT
+                    </div>
+
+                    <h2>
+                        Meet NexaMind
+                    </h2>
+
+                    <p>
+                         AI assistant for
+                        conversations, documents, images, tools and voice.
+                    </p>
+
+
+                    <!-- SUGGESTIONS -->
+
+                    <div class="suggestions">
+
+                        <button
+                            class="suggestion"
+                            data-prompt="Explain a concept to me"
+                        >
+
+                            <span class="suggestion-icon">
+                                ✦
+                            </span>
+
+                            <span class="suggestion-content">
+
+                                <strong class="suggestion-title">
+                                    Explain a concept
+                                </strong>
+
+                                <small class="suggestion-description">
+                                    Learn difficult topics in simple language
+                                </small>
+
+                            </span>
+
+                        </button>
+
+
+                        <button
+                            class="suggestion"
+                            data-prompt="Help me with coding"
+                        >
+
+                            <span class="suggestion-icon">
+                                &lt;/&gt;
+                            </span>
+
+                            <span class="suggestion-content">
+
+                                <strong class="suggestion-title">
+                                    Help with coding
+                                </strong>
+
+                                <small class="suggestion-description">
+                                    Debug, explain or improve your code
+                                </small>
+
+                            </span>
+
+                        </button>
+
+
+                        <button
+                            class="suggestion"
+                            data-prompt="Summarize my PDF"
+                        >
+
+                            <span class="suggestion-icon">
+                                📄
+                            </span>
+
+                            <span class="suggestion-content">
+
+                                <strong class="suggestion-title">
+                                    Analyze a PDF
+                                </strong>
+
+                                <small class="suggestion-description">
+                                    Ask questions from your documents
+                                </small>
+
+                            </span>
+
+                        </button>
+
+
+                        <button
+                            class="suggestion"
+                            data-prompt="Explain this image"
+                        >
+
+                            <span class="suggestion-icon">
+                                🖼️
+                            </span>
+
+                            <span class="suggestion-content">
+
+                                <strong class="suggestion-title">
+                                    Understand an image
+                                </strong>
+
+                                <small class="suggestion-description">
+                                    Analyze screenshots, diagrams and images
+                                </small>
+
+                            </span>
+
+                        </button>
+
+
+                        <button
+                            class="suggestion"
+                            data-prompt="Calculate 4567 × 89 + 1234"
+                        >
+
+                            <span class="suggestion-icon">
+                                🧮
+                            </span>
+
+                            <span class="suggestion-content">
+
+                                <strong class="suggestion-title">
+                                    Calculate
+                                </strong>
+
+                                <small class="suggestion-description">
+                                    Solve mathematical calculations instantly
+                                </small>
+
+                            </span>
+
+                        </button>
+
+
+                        <button
+                            class="suggestion"
+                            data-prompt="What is the current weather in Lucknow?"
+                        >
+
+                            <span class="suggestion-icon">
+                                🌤️
+                            </span>
+
+                            <span class="suggestion-content">
+
+                                <strong class="suggestion-title">
+                                    Check the weather
+                                </strong>
+
+                                <small class="suggestion-description">
+                                    Get current weather information
+                                </small>
+
+                            </span>
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- FEATURES -->
+
+                    <div class="welcome-features">
+
+                        <span>💬 Chat</span>
+                        <span>📚 RAG</span>
+                        <span>🖼️ Vision</span>
+                        <span>🎙️ Voice</span>
+                        <span>🧠 Memory</span>
+                        <span>🔧 Tools</span>
+
+                    </div>
+
+                </div>
+
+            </main>
+
+
+            <!-- ==============================
+                 INPUT AREA
+            =============================== -->
+
+            <div class="input-wrapper">
+
+                <!-- ATTACHMENT MENU -->
+
+                <div
+                    id="attachmentMenu"
+                    class="attachment-menu"
+                    hidden
+                >
+
+                    <button
+                        id="uploadPdfOption"
+                        class="attachment-option"
+                    >
+
+                        <span class="option-icon">
+                            📄
+                        </span>
+
+                        <span>
+
+                            <strong>
+                                PDF
+                            </strong>
+
+                            <small>
+                                Upload a document
+                            </small>
+
+                        </span>
+
+                    </button>
+
+
+                    <button
+                        id="uploadImageOption"
+                        class="attachment-option"
+                    >
+
+                        <span class="option-icon">
+                            🖼️
+                        </span>
+
+                        <span>
+
+                            <strong>
+                                Image
+                            </strong>
+
+                            <small>
+                                Upload an image
+                            </small>
+
+                        </span>
+
+                    </button>
+
+                </div>
+
+
+                <!-- ATTACHMENT STATUS -->
+
+                <div
+                    id="attachmentStatus"
+                    class="attachment-status"
+                >
+                </div>
+
+
+                <!-- INPUT AREA -->
+
+                <div class="input-area">
+
+                    <!-- ATTACHMENT -->
+
+                    <button
+                        id="attachmentButton"
+                        class="attachment-button"
+                        title="Add attachment"
+                    >
+                        ＋
+                    </button>
+
+
+                    <!-- VOICE -->
+
+                    <button
+                        id="voiceButton"
+                        class="voice-button"
+                        title="Voice input"
+                    >
+                        🎤
+                    </button>
+
+
+                    <!-- VOICE LANGUAGE -->
+
+                    <select
+                        id="voiceLanguage"
+                        class="voice-language"
+                        title="Voice language"
+                    >
+
+                        <option value="en-IN">
+                            English
+                        </option>
+
+                        <option value="hi-IN">
+                            हिंदी
+                        </option>
+
+                    </select>
+
+
+                    <!-- HIDDEN PDF INPUT -->
+
+                    <input
+                        type="file"
+                        id="pdfInput"
+                        accept=".pdf,application/pdf"
+                        hidden
+                    >
+
+
+                    <!-- HIDDEN IMAGE INPUT -->
+
+                    <input
+                        type="file"
+                        id="imageInput"
+                        accept="image/png,image/jpeg,image/jpg,image/webp,image/gif"
+                        hidden
+                    >
+
+
+                    <!-- MESSAGE INPUT -->
+
+                    <textarea
+                        id="messageInput"
+                        placeholder="Message NexaMind..."
+                        autocomplete="off"
+                        rows="1"
+                    ></textarea>
+
+
+                    <!-- SEND -->
+
+                    <button
+                        id="sendButton"
+                        class="send-button"
+                         type="button"
+                        title="Send message"
+                    >
+                        ↑
+                    </button>
+
+                </div>
+
+
+                <!-- INPUT HINT -->
+
+                <div class="input-hint">
+                    NexaMind 
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- ==========================================
+         NexaMind - Voice Call Mode
+    =========================================== -->
+
+    <div
+        id="voiceCallModal"
+        class="voice-call-modal"
+        hidden
+    >
+
+        <div class="voice-call-card">
+
+            <div class="voice-call-title">
+                NexaMind Voice Mode
+            </div>
+
+
+            <div
+                id="voiceCallMic"
+                class="voice-call-mic"
+            >
+                🎙️
+            </div>
+
+
+            <div
+                id="voiceCallStatus"
+                class="voice-call-status"
+            >
+                Ready to listen
+            </div>
+
+
+            <div
+                id="voiceCallTranscript"
+                class="voice-call-transcript"
+            >
+                Speak something...
+            </div>
+
+
+            <button
+                id="voiceCallClose"
+                class="voice-call-close"
+                type="button"
+            >
+                ✕
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
