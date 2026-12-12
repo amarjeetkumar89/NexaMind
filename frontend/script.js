@@ -3375,3 +3375,284 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
 })();
+// =========================================================================
+// NEXAMIND VOICE ASSISTANT SYMBOL + CLEAN CHAT HISTORY ACTIONS
+// =========================================================================
+(() => {
+    if (window.__NM_FINAL_CLEAN_PATCH__) return;
+    window.__NM_FINAL_CLEAN_PATCH__ = true;
+  
+    let timer = null;
+    let busy = false;
+  
+    function safe(fn) {
+      try {
+        fn();
+      } catch (_) {}
+    }
+  
+    function replaceVoiceWithAssistantSymbol() {
+      // Purane voice buttons ya "Voice" text chips hatayein
+      document
+        .querySelectorAll("#nmVoiceBtn, #chatgptStyleVoiceBtn, #nmVoiceIconBtn, .nm-voice-btn, .nm-voice-icon, .nm-voice-icon-btn")
+        .forEach((el) => el.remove());
+  
+      const textarea = document.getElementById("messageInput") || document.querySelector("textarea");
+      if (!textarea) return;
+  
+      const composer =
+        textarea.closest("form, [class*='input'], [class*='composer'], [class*='chat']") ||
+        textarea.parentElement;
+  
+      if (composer) {
+        composer.querySelectorAll("button").forEach((b) => {
+          const label = `${b.getAttribute("aria-label") || ""} ${b.getAttribute("title") || ""} ${b.textContent || ""}`.toLowerCase();
+          if (b.id !== "nmVaSymbolBtn" && b.type !== "submit" && !label.includes("send") && (label.includes("voice") || label.includes("mic") || label.includes("speech"))) {
+            b.style.display = "none";
+          }
+        });
+      }
+  
+      if (document.getElementById("nmVaSymbolBtn")) return;
+  
+      const vaBtn = document.createElement("button");
+      vaBtn.type = "button";
+      vaBtn.id = "nmVaSymbolBtn";
+      vaBtn.className = "nm-va-btn";
+      vaBtn.title = "Voice Assistant";
+      vaBtn.setAttribute("aria-label", "Voice Assistant");
+      // Voice assistant waveform/mic symbol
+      vaBtn.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="4" y1="12" x2="2" y2="12"></line>
+          <line x1="22" y1="12" x2="20" y2="12"></line>
+          <line x1="12" y1="19" x2="12" y2="22"></line>
+        </svg>
+      `;
+  
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let rec = null;
+      let listening = false;
+  
+      if (SpeechRec) {
+        rec = new SpeechRec();
+        rec.lang = "en-IN";
+        rec.interimResults = true;
+        rec.onstart = () => {
+          listening = true;
+          vaBtn.classList.add("is-active");
+        };
+        rec.onresult = (e) => {
+          let transcript = "";
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            transcript += e.results[i][0].transcript;
+          }
+          textarea.value = transcript;
+          textarea.dispatchEvent(new Event("input", { bubbles: true }));
+        };
+        rec.onend = rec.onerror = () => {
+          listening = false;
+          vaBtn.classList.remove("is-active");
+        };
+      }
+  
+      vaBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        textarea.focus();
+        if (!rec) return;
+        if (listening) {
+          try { rec.stop(); } catch (_) {}
+        } else {
+          try { rec.start(); } catch (_) {}
+        }
+      });
+  
+      const sendBtn = composer?.querySelector("button[type='submit'], [class*='send']");
+      if (sendBtn && sendBtn.parentElement) {
+        sendBtn.insertAdjacentElement("beforebegin", vaBtn);
+      } else if (textarea.parentElement) {
+        textarea.parentElement.insertAdjacentElement("afterend", vaBtn);
+      }
+    }
+  
+    function getHistoryContainers() {
+      const found = new Set();
+      document.querySelectorAll("aside, nav, [class*='sidebar']").forEach((side) => {
+        side.querySelectorAll("div, ul, section").forEach((box) => {
+          const txt = (box.textContent || "").toUpperCase();
+          if (txt.includes("CHATS") && box.querySelectorAll("div, li, a, button").length >= 2) {
+            found.add(box);
+          }
+        });
+      });
+      return Array.from(found);
+    }
+  
+    function enhanceHistorySection() {
+      const selectors = "[data-chat-id], .chat-item, .history-item, [class*='chat-item'], [class*='history-item']";
+      let items = Array.from(document.querySelectorAll(selectors));
+  
+      // Fallback: agar custom class/attribute nahi mila toh CHATS section ke andar ke rows pakdein
+      if (items.length === 0) {
+        getHistoryContainers().forEach((box) => {
+          box.querySelectorAll("div, li, a").forEach((el) => {
+            if (el.closest(".nm-history-row, .nm-history-menu")) return;
+            const raw = (el.textContent || "").trim();
+            const upper = raw.toUpperCase();
+            if (!raw || upper === "CHATS" || upper === "DARK MODE" || upper === "+ NEW CHAT" || upper === "NEW CHAT") return;
+            if (raw.length <= 80 && el.children.length <= 2) {
+              items.push(el);
+            }
+          });
+        });
+      }
+  
+      items.forEach((row) => {
+        if (row.dataset.nmCleanRow === "1") return;
+        if (row.closest(".nm-history-row, .nm-history-menu")) return;
+        row.dataset.nmCleanRow = "1";
+        row.classList.add("nm-history-row");
+  
+        const chatId = row.getAttribute("data-chat-id") || row.dataset.chatId || row.dataset.id || "";
+        let titleEl = row.querySelector("span, a, p");
+        const currentTitle = (titleEl ? titleEl.textContent : row.textContent || "").trim();
+  
+        if (!titleEl) {
+          row.textContent = "";
+          titleEl = document.createElement("span");
+          titleEl.textContent = currentTitle;
+          row.appendChild(titleEl);
+        }
+        titleEl.classList.add("nm-history-title");
+  
+        const dotBtn = document.createElement("button");
+        dotBtn.type = "button";
+        dotBtn.className = "nm-history-dot";
+        dotBtn.textContent = "⋮";
+        dotBtn.title = "Options";
+  
+        const menu = document.createElement("div");
+        menu.className = "nm-history-menu";
+  
+        const renameBtn = document.createElement("button");
+        renameBtn.type = "button";
+        renameBtn.className = "nm-action-chip";
+        renameBtn.textContent = "Rename";
+  
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "nm-action-chip";
+        copyBtn.textContent = "Copy";
+  
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "nm-action-chip danger";
+        delBtn.textContent = "Delete";
+  
+        dotBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const openNow = !menu.classList.contains("open");
+          document.querySelectorAll(".nm-history-menu.open").forEach((m) => m.classList.remove("open"));
+          if (openNow) menu.classList.add("open");
+        });
+  
+        renameBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const nextName = window.prompt("Rename chat:", (titleEl.textContent || "").trim());
+          if (nextName && nextName.trim()) {
+            const clean = nextName.trim();
+            titleEl.textContent = clean;
+            if (chatId) {
+              Object.keys(localStorage).forEach((k) => {
+                try {
+                  const raw = localStorage.getItem(k);
+                  const arr = raw ? JSON.parse(raw) : null;
+                  if (Array.isArray(arr)) {
+                    let changed = false;
+                    arr.forEach((c) => {
+                      if (c && String(c.id || c.chatId) === String(chatId)) {
+                        c.title = clean;
+                        c.name = clean;
+                        changed = true;
+                      }
+                    });
+                    if (changed) localStorage.setItem(k, JSON.stringify(arr));
+                  }
+                } catch (_) {}
+              });
+            }
+          }
+          menu.classList.remove("open");
+        });
+  
+        copyBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const txt = (titleEl.textContent || "").trim();
+          if (txt && navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+          copyBtn.textContent = "Copied";
+          setTimeout(() => {
+            copyBtn.textContent = "Copy";
+            menu.classList.remove("open");
+          }, 600);
+        });
+  
+        delBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (chatId && typeof window.deleteChat === "function") {
+            try { window.deleteChat(chatId); } catch (_) {}
+          }
+          if (chatId) {
+            Object.keys(localStorage).forEach((k) => {
+              try {
+                const raw = localStorage.getItem(k);
+                const arr = raw ? JSON.parse(raw) : null;
+                if (Array.isArray(arr)) {
+                  const next = arr.filter((c) => c && String(c.id || c.chatId) !== String(chatId));
+                  if (next.length !== arr.length) localStorage.setItem(k, JSON.stringify(next));
+                }
+              } catch (_) {}
+            });
+          }
+          row.remove();
+        });
+  
+        menu.appendChild(renameBtn);
+        menu.appendChild(copyBtn);
+        menu.appendChild(delBtn);
+  
+        row.appendChild(dotBtn);
+        row.appendChild(menu);
+      });
+    }
+  
+    function syncUi() {
+      if (busy) return;
+      busy = true;
+      safe(replaceVoiceWithAssistantSymbol);
+      safe(enhanceHistorySection);
+      busy = false;
+    }
+  
+    function scheduleSync() {
+      clearTimeout(timer);
+      timer = setTimeout(syncUi, 140);
+    }
+  
+    document.addEventListener("DOMContentLoaded", () => {
+      syncUi();
+      safe(() => {
+        if (document.body) {
+          const observer = new MutationObserver(scheduleSync);
+          observer.observe(document.body, { childList: true, subtree: true });
+        }
+      });
+    });
+  })();
+  
